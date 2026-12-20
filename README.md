@@ -1,6 +1,6 @@
 # Murdlechen
 
-A tiny Murdle-style Christmas mystery — *The Purloined Present*. Single page (`index.html`), no build step, mobile-first.
+A tiny Murdle-style Christmas mystery — *A Nadal Noir*. Single page (`index.html`), no build step, mobile-first.
 Solving it reveals a button to the gift voucher.
 
 ## Set the voucher link
