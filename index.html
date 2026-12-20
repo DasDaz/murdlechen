@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4ecd8">
+<meta name="robots" content="noindex">
+<title>Case No. 24-12 · The Purloined Present</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Special+Elite&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f4ecd8; --paper2: #ebe0c6; --ink: #1f1a15; --muted: #6b5f50;
+    --red: #a8231b; --green: #2e5a3a; --gold: #b8892d; --line: #1f1a1533;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); }
+  body {
+    font: 16px/1.5 Lora, Georgia, serif;
+    background-image: radial-gradient(#0000000a 1px, transparent 1px);
+    background-size: 4px 4px;
+    min-height: 100dvh;
+  }
+  h1, h2, h3 { font-family: "Playfair Display", Georgia, serif; margin: 0; line-height: 1.1; }
+  .type { font-family: "Special Elite", "Courier New", monospace; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .hidden { display: none !important; }
+
+  /* ---------- cover ---------- */
+  #cover { min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; padding: 32px 24px calc(32px + var(--safe-b)); max-width: 520px; margin: 0 auto; }
+  .stamp { display: inline-block; border: 3px solid var(--red); color: var(--red); padding: 4px 10px; transform: rotate(-6deg); font-family: "Special Elite", monospace; letter-spacing: 2px; font-size: 14px; opacity: .85; }
+  .kicker { font-family: "Special Elite", monospace; color: var(--muted); letter-spacing: 3px; font-size: 13px; text-transform: uppercase; }
+  #cover h1 { font-size: clamp(40px, 12vw, 60px); font-weight: 900; margin: 10px 0 6px; }
+  #cover h1 em { color: var(--red); font-style: italic; }
+  .rule { height: 3px; background: var(--ink); margin: 18px 0; box-shadow: 0 5px 0 -2px var(--ink); }
+  #cover p { margin: 0 0 14px; }
+  .btn { display: block; width: 100%; border: 2px solid var(--ink); background: var(--ink); color: var(--paper); padding: 14px 18px; font-family: "Special Elite", monospace; font-size: 17px; letter-spacing: 1px; border-radius: 2px; box-shadow: 4px 4px 0 var(--red); transition: transform .08s; }
+  .btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--red); }
+  .btn.ghost { background: transparent; color: var(--ink); box-shadow: none; }
+  .btn:disabled { opacity: .45; }
+
+  /* ---------- app shell ---------- */
+  #app { max-width: 560px; margin: 0 auto; padding: 18px 16px calc(96px + var(--safe-b)); }
+  header.top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+  header.top h2 { font-size: 22px; }
+  header.top .type { font-size: 12px; color: var(--muted); }
+  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; background: var(--ink); display: flex; justify-content: center; padding-bottom: var(--safe-b); z-index: 10; }
+  nav.tabs .inner { display: flex; width: 100%; max-width: 560px; }
+  nav.tabs button { flex: 1; background: none; border: 0; color: #f4ecd899; padding: 10px 4px 12px; font-family: "Special Elite", monospace; font-size: 13px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  nav.tabs button span { font-size: 22px; line-height: 1; filter: grayscale(.6); }
+  nav.tabs button.on { color: var(--paper); }
+  nav.tabs button.on span { filter: none; }
+  nav.tabs button.on::after { content: ""; width: 24px; height: 2px; background: var(--red); margin-top: 3px; }
+
+  section.view { animation: fade .2s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } }
+  .intro { background: var(--paper2); border-left: 4px solid var(--red); padding: 12px 14px; margin-bottom: 18px; font-size: 15px; }
+  h3.sec { font-size: 18px; margin: 22px 0 10px; display: flex; align-items: center; gap: 8px; }
+  h3.sec::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+  .cards { display: grid; gap: 10px; }
+  .card { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: start; background: #fffaf0; border: 1.5px solid var(--ink); padding: 12px; box-shadow: 3px 3px 0 var(--line); }
+  .card .emo { font-size: 34px; width: 52px; height: 52px; display: grid; place-items: center; background: var(--paper2); border-radius: 50%; }
+  .card h4 { margin: 0 0 2px; font-family: "Playfair Display", serif; font-size: 17px; }
+  .card .facts { font-family: "Special Elite", monospace; font-size: 12.5px; color: var(--red); letter-spacing: .3px; margin-bottom: 4px; }
+  .card p { margin: 0; font-size: 14px; color: var(--muted); }
+
+  /* clues */
+  ol.clues { list-style: none; padding: 0; margin: 0; counter-reset: c; display: grid; gap: 10px; }
+  ol.clues li { counter-increment: c; position: relative; padding: 12px 12px 12px 48px; background: #fffaf0; border: 1.5px solid var(--ink); cursor: pointer; transition: opacity .15s; user-select: none; }
+  ol.clues li::before { content: counter(c); position: absolute; left: 12px; top: 11px; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: var(--paper); display: grid; place-items: center; font-family: "Special Elite", monospace; font-size: 14px; }
+  ol.clues li.done { opacity: .45; text-decoration: line-through; text-decoration-color: var(--red); }
+  .evidence { margin-top: 14px; padding: 14px; border: 2px dashed var(--red); background: #a8231b0d; }
+  .evidence b { font-family: "Special Elite", monospace; color: var(--red); letter-spacing: 1px; font-weight: normal; display: block; margin-bottom: 4px; }
+  .small { font-size: 13px; color: var(--muted); }
+  .hintbox { margin-top: 18px; }
+  .hint { margin-top: 10px; padding: 10px 12px; background: #2e5a3a14; border-left: 3px solid var(--green); font-size: 14.5px; }
+
+  /* grid */
+  .gridwrap { overflow-x: auto; padding-bottom: 6px; }
+  .lg { --c: min(38px, calc((100vw - 32px - 50px - 6px) / 8)); display: grid; grid-template-columns: 50px repeat(4, var(--c)) 6px repeat(4, var(--c)); grid-template-rows: var(--c) repeat(4, var(--c)) 6px repeat(4, var(--c)); width: max-content; margin: 0 auto; }
+  .lg .h { display: grid; place-items: center; font-size: calc(var(--c) * .6); }
+  .lg .h.col { align-self: end; padding-bottom: 2px; }
+  .lg .h.row { justify-content: end; padding-right: 6px; }
+  .lg .hdr { grid-row: span 1; }
+  .lg .cell { border: 1px solid var(--ink); margin: 0 -1px -1px 0; background: #fffaf0; display: grid; place-items: center; font-size: calc(var(--c) * .55); font-weight: 600; user-select: none; touch-action: manipulation; }
+  .lg .cell.x { color: var(--red); }
+  .lg .cell.x::after { content: "✕"; }
+  .lg .cell.ok { background: #2e5a3a; color: #fff; }
+  .lg .cell.ok::after { content: "✓"; }
+  .lg .blk-r { border-right: 2.5px solid var(--ink); }
+  .lg .blk-b { border-bottom: 2.5px solid var(--ink); }
+  .lg .sp { }
+  .legend { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .legend .small b { color: var(--ink); }
+  .pill { border: 1.5px solid var(--ink); background: transparent; padding: 6px 12px; font-family: "Special Elite", monospace; font-size: 13px; border-radius: 2px; }
+  .keymap { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; margin-top: 16px; font-size: 13px; color: var(--muted); }
+
+  /* accuse */
+  .pick h4 { font-family: "Special Elite", monospace; font-weight: normal; letter-spacing: 1px; margin: 18px 0 8px; font-size: 14px; text-transform: uppercase; color: var(--muted); }
+  .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .chip { border: 1.5px solid var(--ink); background: #fffaf0; padding: 10px 8px; text-align: left; display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.2; border-radius: 2px; }
+  .chip span { font-size: 22px; }
+  .chip.on { background: var(--ink); color: var(--paper); box-shadow: 3px 3px 0 var(--red); }
+  .verdict { margin-top: 16px; padding: 12px 14px; border: 2px solid var(--red); color: var(--red); background: #a8231b0d; font-size: 15px; }
+  .verdict.shake { animation: shake .4s; }
+  @keyframes shake { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+
+  /* solved */
+  #solved { min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; padding: 32px 24px calc(32px + var(--safe-b)); max-width: 520px; margin: 0 auto; position: relative; z-index: 2; }
+  #solved h1 { font-size: clamp(34px, 10vw, 50px); font-weight: 900; margin: 12px 0; }
+  #solved h1 em { color: var(--green); }
+  #solved p { margin: 0 0 14px; }
+  .letter { background: #fffaf0; border: 1.5px solid var(--ink); padding: 16px; margin: 8px 0 22px; box-shadow: 4px 4px 0 var(--line); font-style: italic; }
+  .letter .sig { font-family: "Playfair Display", serif; font-style: italic; text-align: right; margin-top: 8px; font-size: 18px; }
+  a.btn { text-align: center; text-decoration: none; background: var(--green); border-color: var(--green); box-shadow: 4px 4px 0 var(--gold); }
+  canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+  .spin { display: inline-block; animation: rot 1s linear infinite; }
+  @keyframes rot { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- ================= COVER ================= -->
+<div id="cover">
+  <div><span class="stamp">CONFIDENTIAL</span></div>
+  <div class="kicker" style="margin-top:22px">Case No. 24-12 · Barcelona</div>
+  <h1>The Purloined <em>Present</em></h1>
+  <div class="rule"></div>
+  <p id="coverText"></p>
+  <p class="small" style="margin-bottom:26px">A logic mystery in the style of the book you're holding. No running, no shouting — just deduction.</p>
+  <button class="btn" id="openCase">Open the case file →</button>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app" class="hidden">
+  <header class="top">
+    <h2>The Purloined Present</h2>
+    <span class="type">CASE 24-12</span>
+  </header>
+
+  <section class="view" data-view="case">
+    <div class="intro" id="caseIntro"></div>
+    <h3 class="sec">Suspects</h3><div class="cards" id="cSuspects"></div>
+    <h3 class="sec">Items</h3><div class="cards" id="cTools"></div>
+    <h3 class="sec">Locations</h3><div class="cards" id="cLocs"></div>
+  </section>
+
+  <section class="view hidden" data-view="clues">
+    <p class="small" style="margin-top:0">Tap a clue to cross it off once you've used it.</p>
+    <ol class="clues" id="clueList"></ol>
+    <div class="evidence" id="evidence"></div>
+    <div class="hintbox">
+      <button class="pill" id="hintBtn">Stuck? Ask the sergeant for a hint</button>
+      <div id="hints"></div>
+    </div>
+  </section>
+
+  <section class="view hidden" data-view="grid">
+    <p class="small" style="margin-top:0">Each suspect had exactly <b>one</b> item and was in exactly <b>one</b> place. Tap a box: once for <span style="color:var(--red)">✕</span>, twice for <span style="color:var(--green)">✓</span>, again to clear.</p>
+    <div class="gridwrap"><div class="lg" id="grid"></div></div>
+    <div class="keymap" id="keymap"></div>
+    <div class="legend">
+      <span class="small">A ✓ crosses out the rest of its row & column.</span>
+      <button class="pill" id="resetGrid">Clear grid</button>
+    </div>
+  </section>
+
+  <section class="view hidden" data-view="accuse">
+    <div class="intro">Ready to name the thief? Choose <b>who</b> took it, <b>with what</b>, and <b>from where</b>.</div>
+    <div class="pick"><h4>Who?</h4><div class="chips" data-k="s"></div></div>
+    <div class="pick"><h4>With what?</h4><div class="chips" data-k="t"></div></div>
+    <div class="pick"><h4>Where?</h4><div class="chips" data-k="l"></div></div>
+    <div style="margin-top:22px"><button class="btn" id="accuseBtn" disabled>J'accuse!</button></div>
+    <div id="verdict"></div>
+  </section>
+
+  <nav class="tabs"><div class="inner">
+    <button data-tab="case" class="on"><span>📁</span>Case</button>
+    <button data-tab="clues"><span>🔍</span>Clues</button>
+    <button data-tab="grid"><span>▦</span>Grid</button>
+    <button data-tab="accuse"><span>☝️</span>Accuse</button>
+  </div></nav>
+</div>
+
+<!-- ================= SOLVED ================= -->
+<canvas id="confetti" class="hidden"></canvas>
+<div id="solved" class="hidden">
+  <div><span class="stamp" style="color:var(--green);border-color:var(--green)">CASE CLOSED</span></div>
+  <h1>Solved, <em id="solvedName"></em>!</h1>
+  <p id="confession"></p>
+  <div class="letter"><div id="letterText"></div><div class="sig" id="letterSig"></div></div>
+  <a class="btn" id="giftLink" href="#" rel="noopener">Unwrap your present 🎁</a>
+</div>
+
+<script>
+/* ================================================================
+   EVERYTHING YOU MIGHT WANT TO EDIT IS IN THIS BLOCK
+   (If you change ids or the solution, update tools/encrypt.mjs and
+    tools/verify.mjs too.)
+   ================================================================ */
+const CONFIG = {
+  detective: 'Marta',
+  from: 'Daniel',
+  coverText: 'Christmas morning. Detective Marta pads into the living room, coffee in hand — and stops. The spot under the tree where her present lay last night is <b>empty</b>. Four suspicious characters spent the night in the flat…',
+  caseIntro: 'Four suspects. Four items. Four places. Each suspect had exactly one item and was in exactly one place last night. Work out who was where with what — then name the thief.',
+  suspects: [
+    { id: 'caganer',   emo: '💩', name: 'Captain Caganer',     facts: '8 cm · ceramic · always squatting',   text: 'Hides in nativity scenes. Never far from trouble, never far from a mess.' },
+    { id: 'tio',       emo: '🪵', name: 'Tía Tió',              facts: '30 cm · wooden · red blanket',        text: 'A smiling log, famous for producing presents when sung to and hit with a stick.' },
+    { id: 'gluhwein',  emo: '🍷', name: 'Baron von Glühwein',   facts: '190 cm · smells of cinnamon',         text: 'Visiting from Germany. Warm, spiced, and very slightly unsteady.' },
+    { id: 'mistletoe', emo: '🌿', name: 'Miss Mistletoe',       facts: '25 cm · leafy · hangs from doorframes', text: 'Insists that anyone standing beneath her owes someone a kiss.' },
+  ],
+  tools: [
+    { id: 'nutcracker', emo: '💂', name: 'Nutcracker',      facts: 'wooden · heavy jaw',  text: 'A stern little soldier. Cracks walnuts and alibis alike.' },
+    { id: 'stocking',   emo: '🧦', name: 'Stocking',        facts: 'fabric · stretchy',   text: 'Hand-knitted. Can hold a surprising amount.' },
+    { id: 'candycane',  emo: '🍭', name: 'Candy cane',      facts: 'sugar · sticky',      text: 'Peppermint. The hook is handy for grabbing things.' },
+    { id: 'paper',      emo: '📜', name: 'Wrapping paper',  facts: 'paper · rustles',     text: 'A whole roll, covered in little reindeer.' },
+  ],
+  locations: [
+    { id: 'balcony', emo: '🌇', name: 'The balcony',      facts: 'outdoors · overlooks the street', text: 'Cold tiles, fairy lights, a view of the neighbours’ laundry.' },
+    { id: 'tree',    emo: '🎄', name: 'Under the tree',   facts: 'indoors · smells of pine',        text: 'Where the present was last seen.' },
+    { id: 'kitchen', emo: '🍳', name: 'The kitchen',      facts: 'indoors · has an oven',           text: 'Still warm from the turrón experiments.' },
+    { id: 'chimney', emo: '🧱', name: 'The chimney',      facts: 'indoors · sooty',                  text: 'Mostly decorative. Mostly.' },
+  ],
+  clues: [
+    'The suspect on the balcony was shorter than 10 cm.',
+    'The nutcracker was found somewhere outdoors.',
+    'Baron von Glühwein refuses to go near the chimney — ash in his mug, he says.',
+    'Whoever had the candy cane was in the room with an oven.',
+    'Miss Mistletoe hates sticky things and never touched the candy cane.',
+    'Strangely, the stocking was nowhere near the chimney.',
+    'The wooden suspect was clutching something made of fabric.',
+  ],
+  evidence: 'Forensics confirm the present vanished from <b>under the tree</b>. Whoever stood there is the thief.',
+  hints: [
+    'Start with clue 1: only one suspect is under 10 cm tall. That pins down who was on the balcony.',
+    'Clue 2 puts the nutcracker outdoors — and there’s only one outdoor place. Combine it with what you learned from clue 1.',
+    'Clue 7: only one suspect is wooden, and only one item is made of fabric. Then use clue 6 to see where that item couldn’t be.',
+  ],
+  wrong: [
+    'The sergeant raises an eyebrow. “That theory doesn’t survive clue number… well, one of them.”',
+    'The accused produces an airtight alibi. Back to the grid, detective!',
+    'Captain Caganer snickers from the nativity scene. Not quite.',
+    'Close the book? Not yet. Every clue has to hold — check them again.',
+  ],
+  confession: 'Tía Tió breaks down under questioning. In proper Catalan tradition she had stuffed the present into the stocking, planning to “produce” it herself on Christmas Eve and take all the credit. After a song and a few gentle taps with a stick, she hands it over.',
+  letter: 'I knew you’d crack it. Merry Christmas, my favourite detective — your real present is just behind this button.',
+  // Encrypted voucher URL. Generate with: node tools/encrypt.mjs "https://…"
+  secret: /*SECRET*/{"salt":"URfjWmhsO3b2Ra202AOPew==","iv":"jh9E45ROjBNnuroJ","ct":"NDBXg8Wm5R4arFt89yQA8Um4JBb0O2ycvPY3M9iUF5wh7Izp6NTMtdAABbBQUXIwlEWu975NuXSshg=="}/*END*/,
+};
+/* ================================================================ */
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const byId = (list, id) => list.find(x => x.id === id);
+const KEY = 'murdlechen-v1';
+let st = { opened: false, tab: 'case', grid: {}, done: [], hints: 0, pick: {}, tries: 0 };
+try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+
+/* ---------- static content ---------- */
+$('#coverText').innerHTML = CONFIG.coverText;
+$('#caseIntro').innerHTML = CONFIG.caseIntro;
+$('#evidence').innerHTML = '<b>EVIDENCE</b>' + CONFIG.evidence;
+const card = x => `<div class="card"><div class="emo">${x.emo}</div><div><h4>${x.name}</h4><div class="facts">${x.facts}</div><p>${x.text}</p></div></div>`;
+$('#cSuspects').innerHTML = CONFIG.suspects.map(card).join('');
+$('#cTools').innerHTML = CONFIG.tools.map(card).join('');
+$('#cLocs').innerHTML = CONFIG.locations.map(card).join('');
+
+/* ---------- navigation ---------- */
+function show(tab) {
+  st.tab = tab; save();
+  $$('section.view').forEach(v => v.classList.toggle('hidden', v.dataset.view !== tab));
+  $$('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  window.scrollTo({ top: 0 });
+}
+$$('nav.tabs button').forEach(b => b.onclick = () => show(b.dataset.tab));
+$('#openCase').onclick = () => { st.opened = true; save(); $('#cover').classList.add('hidden'); $('#app').classList.remove('hidden'); show('case'); };
+
+/* ---------- clues & hints ---------- */
+function renderClues() {
+  $('#clueList').innerHTML = CONFIG.clues.map((c, i) => `<li data-i="${i}" class="${st.done.includes(i) ? 'done' : ''}">${c}</li>`).join('');
+  $$('#clueList li').forEach(li => li.onclick = () => {
+    const i = +li.dataset.i;
+    st.done = st.done.includes(i) ? st.done.filter(x => x !== i) : [...st.done, i];
+    save(); li.classList.toggle('done');
+  });
+}
+function renderHints() {
+  $('#hints').innerHTML = CONFIG.hints.slice(0, st.hints).map((h, i) => `<div class="hint"><b>Hint ${i + 1}.</b> ${h}</div>`).join('');
+  const b = $('#hintBtn');
+  b.classList.toggle('hidden', st.hints >= CONFIG.hints.length);
+  b.textContent = st.hints ? 'Another hint, please' : 'Stuck? Ask the sergeant for a hint';
+}
+$('#hintBtn').onclick = () => { st.hints++; save(); renderHints(); };
+
+/* ---------- logic grid ---------- */
+// Blocks: ST = suspect×tool, SL = suspect×location, LT = location×tool
+const S = CONFIG.suspects, T = CONFIG.tools, L = CONFIG.locations;
+function renderGrid() {
+  const g = $('#grid'); let h = '';
+  // header row
+  h += '<div></div>';
+  T.forEach(t => h += `<div class="h col" title="${t.name}">${t.emo}</div>`);
+  h += '<div></div>';
+  L.forEach(l => h += `<div class="h col" title="${l.name}">${l.emo}</div>`);
+  const cell = (blk, r, c, extra = '') => {
+    const k = `${blk}:${r}:${c}`, v = st.grid[k] || 0;
+    return `<div class="cell ${v === 1 ? 'x' : v === 2 ? 'ok' : ''} ${extra}" data-k="${k}"></div>`;
+  };
+  S.forEach((s, ri) => {
+    const bb = ri === 3 ? 'blk-b' : '';
+    h += `<div class="h row" title="${s.name}">${s.emo}</div>`;
+    T.forEach(t => h += cell('ST', s.id, t.id, bb));
+    h += '<div></div>';
+    L.forEach(l => h += cell('SL', s.id, l.id, bb));
+  });
+  // spacer row
+  h += '<div style="grid-column:1/-1"></div>';
+  L.forEach(l => {
+    h += `<div class="h row" title="${l.name}">${l.emo}</div>`;
+    T.forEach(t => h += cell('LT', l.id, t.id));
+    h += '<div></div><div></div><div></div><div></div><div></div>';
+  });
+  g.innerHTML = h;
+  g.querySelectorAll('.cell').forEach(c => c.onclick = () => tap(c.dataset.k));
+}
+function tap(k) {
+  const v = ((st.grid[k] || 0) + 1) % 3;
+  st.grid[k] = v;
+  if (v === 2) { // auto-cross the rest of the row and column in this block
+    const [blk, r, c] = k.split(':');
+    const rows = blk === 'LT' ? L : S, cols = blk === 'SL' ? L : T;
+    cols.forEach(x => { const kk = `${blk}:${r}:${x.id}`; if (x.id !== c && !st.grid[kk]) st.grid[kk] = 1; });
+    rows.forEach(x => { const kk = `${blk}:${x.id}:${c}`; if (x.id !== r && !st.grid[kk]) st.grid[kk] = 1; });
+  }
+  save(); renderGrid();
+}
+$('#resetGrid').onclick = () => { if (confirmReset()) { st.grid = {}; save(); renderGrid(); } };
+let resetArmed = 0;
+function confirmReset() { // two taps instead of a blocking dialog
+  const b = $('#resetGrid');
+  if (Date.now() - resetArmed < 2500) { b.textContent = 'Clear grid'; resetArmed = 0; return true; }
+  resetArmed = Date.now(); b.textContent = 'Tap again to clear';
+  setTimeout(() => { if (resetArmed && Date.now() - resetArmed >= 2500) { b.textContent = 'Clear grid'; resetArmed = 0; } }, 2600);
+  return false;
+}
+$('#keymap').innerHTML = [...S, ...T, ...L].map(x => `<div>${x.emo} ${x.name}</div>`).join('');
+
+/* ---------- accusation ---------- */
+function renderPicks() {
+  const lists = { s: S, t: T, l: L };
+  $$('.chips').forEach(box => {
+    const k = box.dataset.k;
+    box.innerHTML = lists[k].map(x => `<button class="chip ${st.pick[k] === x.id ? 'on' : ''}" data-id="${x.id}"><span>${x.emo}</span>${x.name}</button>`).join('');
+    box.querySelectorAll('.chip').forEach(b => b.onclick = () => { st.pick[k] = b.dataset.id; save(); renderPicks(); });
+  });
+  $('#accuseBtn').disabled = !(st.pick.s && st.pick.t && st.pick.l);
+}
+
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function tryOpen(answer) {
+  if (!CONFIG.secret || !crypto.subtle) return null;
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey('raw', enc.encode(answer), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(CONFIG.secret.salt), iterations: 200000, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  try {
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(CONFIG.secret.iv) }, key, b64(CONFIG.secret.ct));
+    return new TextDecoder().decode(pt);
+  } catch (e) { return null; }
+}
+
+$('#accuseBtn').onclick = async () => {
+  const btn = $('#accuseBtn'), v = $('#verdict');
+  btn.disabled = true; btn.innerHTML = '<span class="spin">⏳</span> Consulting the evidence…';
+  const answer = `${st.pick.s}|${st.pick.t}|${st.pick.l}`;
+  const [url] = await Promise.all([tryOpen(answer), new Promise(r => setTimeout(r, 1200))]);
+  btn.textContent = 'J\'accuse!'; btn.disabled = false;
+  if (url) { st.solved = url; save(); solved(url); return; }
+  if (!CONFIG.secret) { v.innerHTML = '<div class="verdict">Setup missing: run tools/encrypt.mjs to add the voucher link.</div>'; return; }
+  st.tries++; save();
+  v.innerHTML = `<div class="verdict shake">${CONFIG.wrong[(st.tries - 1) % CONFIG.wrong.length]}</div>`;
+};
+
+/* ---------- solved ---------- */
+function solved(url) {
+  $('#cover').classList.add('hidden'); $('#app').classList.add('hidden');
+  $('#solved').classList.remove('hidden');
+  $('#solvedName').textContent = CONFIG.detective;
+  $('#confession').textContent = CONFIG.confession;
+  $('#letterText').textContent = CONFIG.letter;
+  $('#letterSig').textContent = '— ' + CONFIG.from;
+  $('#giftLink').href = url;
+  window.scrollTo({ top: 0 });
+  confetti();
+}
+function confetti() {
+  const c = $('#confetti'); c.classList.remove('hidden');
+  const x = c.getContext('2d'), dpr = devicePixelRatio || 1;
+  const W = c.width = innerWidth * dpr, H = c.height = innerHeight * dpr;
+  const cols = ['#a8231b', '#2e5a3a', '#b8892d', '#1f1a15', '#f0c75e'];
+  const P = Array.from({ length: 140 }, () => ({ x: Math.random() * W, y: -Math.random() * H, w: (6 + Math.random() * 6) * dpr, h: (3 + Math.random() * 4) * dpr,
+    vy: (1.5 + Math.random() * 2.5) * dpr, vx: (Math.random() - .5) * 1.5 * dpr, r: Math.random() * 6, vr: (Math.random() - .5) * .2, c: cols[Math.random() * cols.length | 0] }));
+  const t0 = performance.now();
+  (function f(t) {
+    x.clearRect(0, 0, W, H);
+    P.forEach(p => { p.x += p.vx; p.y += p.vy; p.r += p.vr; if (p.y > H && t - t0 < 4000) p.y = -20;
+      x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); x.restore(); });
+    if (t - t0 < 9000) requestAnimationFrame(f); else c.classList.add('hidden');
+  })(t0);
+}
+
+/* ---------- boot ---------- */
+renderClues(); renderHints(); renderGrid(); renderPicks();
+if (st.solved) solved(st.solved);
+else if (st.opened) { $('#cover').classList.add('hidden'); $('#app').classList.remove('hidden'); show(st.tab || 'case'); }
+</script>
+</body>
+</html>
