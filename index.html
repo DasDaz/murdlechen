@@ -93,8 +93,9 @@
   .lg .blk-r { border-right: 2.5px solid var(--ink); }
   .lg .blk-b { border-bottom: 2.5px solid var(--ink); }
   .lg .sp { }
-  .legend { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
-  .legend .small b { color: var(--ink); }
+  .gridtools { display: flex; justify-content: center; margin-top: 12px; }
+  .gridtools .pill { min-width: 170px; }
+  .lg .cell.x.auto { color: #a8231b80; }
   .pill { border: 1.5px solid var(--ink); background: transparent; padding: 6px 12px; font-family: "Special Elite", monospace; font-size: 13px; border-radius: 2px; }
   .keymap { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; margin-top: 16px; font-size: 13px; color: var(--muted); }
 
@@ -168,11 +169,9 @@
   <section class="view hidden" data-view="grid">
     <p class="small" style="margin-top:0">Each suspect had exactly <b>one</b> item and was in exactly <b>one</b> place. Tap a box: once for <span style="color:var(--red)">✕</span>, twice for <span style="color:var(--green)">✓</span>, again to clear.</p>
     <div class="gridwrap"><div class="lg" id="grid"></div></div>
+    <div class="gridtools"><button class="pill" id="resetGrid">Clear grid</button></div>
+    <p class="small" style="margin:12px 0 0">A ✓ crosses out the rest of its row &amp; column (faded crosses). Clearing the ✓ removes them again.</p>
     <div class="keymap" id="keymap"></div>
-    <div class="legend">
-      <span class="small">A ✓ crosses out the rest of its row & column.</span>
-      <button class="pill" id="resetGrid">Clear grid</button>
-    </div>
   </section>
 
   <section class="view hidden" data-view="accuse">
@@ -282,7 +281,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const byId = (list, id) => list.find(x => x.id === id);
 const KEY = 'murdlechen-v1';
-let st = { opened: false, tab: 'case', grid: {}, done: [], hints: 0, pick: {}, tries: 0 };
+let st = { opened: false, tab: 'case', grid: {}, auto: {}, done: [], hints: 0, pick: {}, tries: 0 };
 try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 
@@ -334,7 +333,7 @@ function renderGrid() {
   L.forEach(l => h += `<div class="h col" title="${l.name}">${l.emo}</div>`);
   const cell = (blk, r, c, extra = '') => {
     const k = `${blk}:${r}:${c}`, v = st.grid[k] || 0;
-    return `<div class="cell ${v === 1 ? 'x' : v === 2 ? 'ok' : ''} ${extra}" data-k="${k}"></div>`;
+    return `<div class="cell ${v === 1 ? 'x' : v === 2 ? 'ok' : ''} ${v === 1 && st.auto[k] ? 'auto' : ''} ${extra}" data-k="${k}"></div>`;
   };
   S.forEach((s, ri) => {
     const bb = ri === 3 ? 'blk-b' : '';
@@ -353,18 +352,31 @@ function renderGrid() {
   g.innerHTML = h;
   g.querySelectorAll('.cell').forEach(c => c.onclick = () => tap(c.dataset.k));
 }
+// st.auto[cell] = list of ✓ cells that auto-crossed it. Manual crosses are never in st.auto.
 function tap(k) {
-  const v = ((st.grid[k] || 0) + 1) % 3;
+  const prev = st.grid[k] || 0, v = (prev + 1) % 3;
+  delete st.auto[k]; // a box she taps herself is hers from now on
   st.grid[k] = v;
+  if (prev === 2) { // ✓ removed: take back the crosses only it had added
+    for (const [c, src] of Object.entries(st.auto)) {
+      const left = src.filter(s => s !== k);
+      if (left.length) st.auto[c] = left;
+      else { delete st.auto[c]; if (st.grid[c] === 1) st.grid[c] = 0; }
+    }
+  }
   if (v === 2) { // auto-cross the rest of the row and column in this block
     const [blk, r, c] = k.split(':');
     const rows = blk === 'LT' ? L : S, cols = blk === 'SL' ? L : T;
-    cols.forEach(x => { const kk = `${blk}:${r}:${x.id}`; if (x.id !== c && !st.grid[kk]) st.grid[kk] = 1; });
-    rows.forEach(x => { const kk = `${blk}:${x.id}:${c}`; if (x.id !== r && !st.grid[kk]) st.grid[kk] = 1; });
+    const others = [...cols.filter(x => x.id !== c).map(x => `${blk}:${r}:${x.id}`),
+                    ...rows.filter(x => x.id !== r).map(x => `${blk}:${x.id}:${c}`)];
+    others.forEach(kk => {
+      if (!st.grid[kk]) { st.grid[kk] = 1; st.auto[kk] = [k]; }
+      else if (st.auto[kk]) st.auto[kk].push(k);
+    });
   }
   save(); renderGrid();
 }
-$('#resetGrid').onclick = () => { if (confirmReset()) { st.grid = {}; save(); renderGrid(); } };
+$('#resetGrid').onclick = () => { if (confirmReset()) { st.grid = {}; st.auto = {}; save(); renderGrid(); } };
 let resetArmed = 0;
 function confirmReset() { // two taps instead of a blocking dialog
   const b = $('#resetGrid');
