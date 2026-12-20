@@ -272,7 +272,7 @@ const CONFIG = {
     'Suspicious… Try again, “Marta”.',
     'Think back. Food was involved.',
   ],
-  letter: 'I knew you’d crack it. Merry Christmas, my favourite detective — your real present is just behind this button.',
+  letter: 'I knew you’d crack it. Merry Christmas, my favourite detective — your present is just behind this button. Love you!',
   // Encrypted voucher URL. Generate with: node tools/encrypt.mjs "https://…"
   secret: /*SECRET*/{"salt":"LoNvicjLX8nH12Qpp8+zmg==","iv":"UFMVBXqO4QtjhQS+","ct":"qlZk/cj6Dl41XCI+0jVKFMAv6pSRYPUaWtmrYQ5Lhk+CeFXtPoVEJLClbbQ+BGVJVrq1VNLqYKYqoZmv0+1tjj0wpiryQW0x5j7x3Q==","check":"UNiy5ol39cDfjvGS2vR589Pf/G8Fq3+QcgOjoqf6cww="}/*END*/,
 };
@@ -318,7 +318,7 @@ function renderHints() {
   $('#hints').innerHTML = CONFIG.hints.slice(0, st.hints).map((h, i) => `<div class="hint"><b>Hint ${i + 1}.</b> ${h}</div>`).join('');
   const b = $('#hintBtn');
   b.classList.toggle('hidden', st.hints >= CONFIG.hints.length);
-  b.textContent = st.hints ? 'Another hint, please' : 'Stuck? Ask the sergeant for a hint';
+  b.textContent = st.hints ? 'Another hint, please' : 'Stuck? Ask Teresa for a hint';
 }
 $('#hintBtn').onclick = () => { st.hints++; save(); renderHints(); };
 
