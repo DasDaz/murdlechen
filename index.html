@@ -108,6 +108,13 @@
   .verdict.shake { animation: shake .4s; }
   @keyframes shake { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
 
+  /* identity check */
+  #verify { min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; padding: 32px 24px calc(32px + var(--safe-b)); max-width: 520px; margin: 0 auto; }
+  #verify h1 { font-size: clamp(40px, 12vw, 58px); font-weight: 900; margin: 16px 0 12px; }
+  #verify p { margin: 0 0 20px; }
+  #vInput { width: 100%; font: 18px "Special Elite", monospace; padding: 14px; border: 2px solid var(--ink); background: #fffaf0; color: var(--ink); border-radius: 2px; margin-bottom: 14px; outline: none; }
+  #vInput:focus { box-shadow: 3px 3px 0 var(--red); }
+
   /* solved */
   #solved { min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; padding: 32px 24px calc(32px + var(--safe-b)); max-width: 520px; margin: 0 auto; position: relative; z-index: 2; }
   #solved h1 { font-size: clamp(34px, 10vw, 50px); font-weight: 900; margin: 12px 0; }
@@ -185,6 +192,18 @@
   </div></nav>
 </div>
 
+<!-- ================= IDENTITY CHECK ================= -->
+<div id="verify" class="hidden">
+  <div><span class="stamp">IDENTITY CHECK</span></div>
+  <h1 id="vTitle"></h1>
+  <p id="vText"></p>
+  <form id="vForm" autocomplete="off">
+    <input id="vInput" type="text" placeholder="Your answer" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+    <button class="btn" id="vBtn" type="submit">That’s me</button>
+  </form>
+  <div id="vVerdict"></div>
+</div>
+
 <!-- ================= SOLVED ================= -->
 <canvas id="confetti" class="hidden"></canvas>
 <div id="solved" class="hidden">
@@ -246,9 +265,16 @@ const CONFIG = {
     'Close the book? Not yet. Every clue has to hold — check them again.',
   ],
   confession: 'Tía Tió breaks down under questioning. In proper Catalan tradition she had stuffed the present into the stocking, planning to “produce” it herself on Christmas Eve and take all the credit. After a song and a few gentle taps with a stick, she hands it over.',
+  verifyTitle: 'Hang on.',
+  verifyText: 'The case is closed — but before I hand over the evidence: <b>how do I know you are really Marta?</b><br><br>Where did you and Daniel go on your first date?',
+  verifyWrong: [
+    'Hmm. The real Marta would know that one.',
+    'Suspicious… Try again, “Marta”.',
+    'Think back. Food was involved.',
+  ],
   letter: 'I knew you’d crack it. Merry Christmas, my favourite detective — your real present is just behind this button.',
   // Encrypted voucher URL. Generate with: node tools/encrypt.mjs "https://…"
-  secret: /*SECRET*/{"salt":"URfjWmhsO3b2Ra202AOPew==","iv":"jh9E45ROjBNnuroJ","ct":"NDBXg8Wm5R4arFt89yQA8Um4JBb0O2ycvPY3M9iUF5wh7Izp6NTMtdAABbBQUXIwlEWu975NuXSshg=="}/*END*/,
+  secret: /*SECRET*/{"salt":"B14aTEaZV/thbf+2+D3s0w==","iv":"nl4aZLpE7H72F6/6","ct":"SIHH0foaK/X9H9q28RcZKj0X6MWtjIMtMUvFxznfQ0UeVDM4Q7jCNHdnnOWSwLokPAVbKKZT56Zg4A==","check":"UNiy5ol39cDfjvGS2vR589Pf/G8Fq3+QcgOjoqf6cww="}/*END*/,
 };
 /* ================================================================ */
 
@@ -361,10 +387,14 @@ function renderPicks() {
 }
 
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-async function tryOpen(answer) {
-  if (!CONFIG.secret || !crypto.subtle) return null;
-  const enc = new TextEncoder();
-  const base = await crypto.subtle.importKey('raw', enc.encode(answer), 'PBKDF2', false, ['deriveKey']);
+const enc = new TextEncoder();
+const sha = async s => btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(s)))));
+// "The Restaurant X!" -> "the restaurant x" (same rule as tools/encrypt.mjs)
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const delay = ms => new Promise(r => setTimeout(r, ms));
+
+async function tryKey(pass) {
+  const base = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
   const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(CONFIG.secret.salt), iterations: 200000, hash: 'SHA-256' },
     base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
   try {
@@ -373,16 +403,42 @@ async function tryOpen(answer) {
   } catch (e) { return null; }
 }
 
+// Step 1: the accusation is checked against a hash (no voucher yet)
 $('#accuseBtn').onclick = async () => {
   const btn = $('#accuseBtn'), v = $('#verdict');
+  if (!CONFIG.secret || !crypto.subtle) { v.innerHTML = '<div class="verdict">Setup missing: run tools/encrypt.mjs to add the voucher link.</div>'; return; }
   btn.disabled = true; btn.innerHTML = '<span class="spin">⏳</span> Consulting the evidence…';
   const answer = `${st.pick.s}|${st.pick.t}|${st.pick.l}`;
-  const [url] = await Promise.all([tryOpen(answer), new Promise(r => setTimeout(r, 1200))]);
+  const [h] = await Promise.all([sha('murdlechen|' + answer), delay(1200)]);
   btn.textContent = 'J\'accuse!'; btn.disabled = false;
-  if (url) { st.solved = url; save(); solved(url); return; }
-  if (!CONFIG.secret) { v.innerHTML = '<div class="verdict">Setup missing: run tools/encrypt.mjs to add the voucher link.</div>'; return; }
+  if (h === CONFIG.secret.check) { st.accused = answer; save(); showVerify(); return; }
   st.tries++; save();
   v.innerHTML = `<div class="verdict shake">${CONFIG.wrong[(st.tries - 1) % CONFIG.wrong.length]}</div>`;
+};
+
+// Step 2: the identity question. Voucher key = accusation + her answer.
+function showVerify() {
+  $('#cover').classList.add('hidden'); $('#app').classList.add('hidden');
+  $('#verify').classList.remove('hidden');
+  $('#vTitle').textContent = CONFIG.verifyTitle;
+  $('#vText').innerHTML = CONFIG.verifyText;
+  window.scrollTo({ top: 0 });
+}
+$('#vForm').onsubmit = async e => {
+  e.preventDefault();
+  const btn = $('#vBtn'), out = $('#vVerdict'), raw = norm($('#vInput').value);
+  if (!raw) return;
+  btn.disabled = true; btn.innerHTML = '<span class="spin">⏳</span> Checking…';
+  // Try the whole answer, and each word on its own ("at the X" still works)
+  const words = raw.split(' ');
+  const cands = [...new Set([raw, raw.replace(/ /g, ''), ...words])].filter(w => w.length > 1).slice(0, 8);
+  let url = null;
+  for (const c of cands) { url = await tryKey(`${st.accused}|${c}`); if (url) break; }
+  await delay(600);
+  btn.textContent = 'That’s me'; btn.disabled = false;
+  if (url) { st.solved = url; save(); $('#verify').classList.add('hidden'); solved(url); return; }
+  st.vtries = (st.vtries || 0) + 1; save();
+  out.innerHTML = `<div class="verdict shake">${CONFIG.verifyWrong[(st.vtries - 1) % CONFIG.verifyWrong.length]}</div>`;
 };
 
 /* ---------- solved ---------- */
@@ -416,6 +472,7 @@ function confetti() {
 /* ---------- boot ---------- */
 renderClues(); renderHints(); renderGrid(); renderPicks();
 if (st.solved) solved(st.solved);
+else if (st.accused) showVerify();
 else if (st.opened) { $('#cover').classList.add('hidden'); $('#app').classList.remove('hidden'); show(st.tab || 'case'); }
 </script>
 </body>
